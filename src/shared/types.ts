@@ -2,6 +2,7 @@ export interface Contact {
   id: number
   firstName: string
   lastName: string
+  nickname: string
   streetAddress: string
   city: string
   state: string

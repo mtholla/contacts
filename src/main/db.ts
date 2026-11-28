@@ -24,6 +24,7 @@ function normalizeContactInput(input: ContactInput): ContactInput {
   return {
     firstName: input.firstName.trim(),
     lastName: input.lastName.trim(),
+    nickname: input.nickname.trim(),
     streetAddress: input.streetAddress.trim(),
     city: input.city.trim(),
     state: input.state.trim(),
@@ -44,6 +45,7 @@ function mapRow(row: QueryResultRow): Contact {
     id: row.id,
     firstName: row.first_name,
     lastName: row.last_name,
+    nickname: row.nickname ?? '',
     streetAddress: row.street_address,
     city: row.city,
     state: row.state,
@@ -62,6 +64,7 @@ export async function initDatabase(): Promise<void> {
       id SERIAL PRIMARY KEY,
       first_name TEXT NOT NULL DEFAULT '',
       last_name TEXT NOT NULL DEFAULT '',
+      nickname TEXT NOT NULL DEFAULT '',
       street_address TEXT NOT NULL DEFAULT '',
       city TEXT NOT NULL DEFAULT '',
       state TEXT NOT NULL DEFAULT '',
@@ -75,6 +78,9 @@ export async function initDatabase(): Promise<void> {
   `)
   await pool.query(
     `ALTER TABLE contacts ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT ''`
+  )
+  await pool.query(
+    `ALTER TABLE contacts ADD COLUMN IF NOT EXISTS nickname TEXT NOT NULL DEFAULT ''`
   )
 }
 
@@ -94,6 +100,7 @@ export async function listContacts(search = ''): Promise<Contact[]> {
     `SELECT * FROM contacts
      WHERE first_name ILIKE $1
         OR last_name ILIKE $1
+        OR nickname ILIKE $1
         OR street_address ILIKE $1
         OR city ILIKE $1
         OR state ILIKE $1
@@ -116,12 +123,13 @@ export async function createContact(input: ContactInput): Promise<Contact> {
   const normalized = normalizeContactInput(input)
   const result = await pool.query(
     `INSERT INTO contacts (
-      first_name, last_name, street_address, city, state, zip, phone, email, comment
-    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      first_name, last_name, nickname, street_address, city, state, zip, phone, email, comment
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
     RETURNING *`,
     [
       normalized.firstName,
       normalized.lastName,
+      normalized.nickname,
       normalized.streetAddress,
       normalized.city,
       normalized.state,
@@ -143,19 +151,21 @@ export async function updateContact(
     `UPDATE contacts SET
       first_name = $1,
       last_name = $2,
-      street_address = $3,
-      city = $4,
-      state = $5,
-      zip = $6,
-      phone = $7,
-      email = $8,
-      comment = $9,
+      nickname = $3,
+      street_address = $4,
+      city = $5,
+      state = $6,
+      zip = $7,
+      phone = $8,
+      email = $9,
+      comment = $10,
       updated_at = NOW()
-     WHERE id = $10
+     WHERE id = $11
      RETURNING *`,
     [
       normalized.firstName,
       normalized.lastName,
+      normalized.nickname,
       normalized.streetAddress,
       normalized.city,
       normalized.state,
