@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --ink: #13212e;
   --ink-soft: #3d5163;
   --paper: #f3efe6;
@@ -7,13 +8,45 @@
   --line: #cfc5b4;
   --accent: #0f6e6a;
   --accent-deep: #0a524f;
+  --on-accent: #ffffff;
   --danger: #a33b2d;
   --danger-soft: #f5e4e0;
+  --danger-hover: #efd2cb;
   --focus: #1f8a85;
+  --focus-ring: rgba(31, 138, 133, 0.18);
+  --danger-ring: rgba(163, 59, 45, 0.16);
+  --field: #ffffff;
   --shadow: 0 18px 40px rgba(19, 33, 46, 0.12);
+  --glow: rgba(15, 110, 106, 0.12);
+  --wash-start: #d9e3df;
+  --wash-end: #efe7d8;
   --radius: 14px;
   --font-display: 'Fraunces', Georgia, serif;
   --font-body: 'IBM Plex Sans', 'Helvetica Neue', sans-serif;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #e7f0ea;
+  --ink-soft: #b4c3ba;
+  --paper: #10181d;
+  --paper-deep: #1b272e;
+  --panel: #172229;
+  --line: #3d4e58;
+  --accent: #2fafa6;
+  --accent-deep: #8adbd4;
+  --on-accent: #06211f;
+  --danger: #f3b2a6;
+  --danger-soft: #3d2622;
+  --danger-hover: #4d302a;
+  --focus: #5fd0c8;
+  --focus-ring: rgba(95, 208, 200, 0.28);
+  --danger-ring: rgba(243, 178, 166, 0.22);
+  --field: #10181d;
+  --shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+  --glow: rgba(47, 175, 166, 0.18);
+  --wash-start: #0c1418;
+  --wash-end: #1a2220;
 }
 
 * {
@@ -31,8 +64,8 @@ body {
   font-family: var(--font-body);
   color: var(--ink);
   background:
-    radial-gradient(circle at 12% 8%, rgba(15, 110, 106, 0.12), transparent 42%),
-    linear-gradient(145deg, #d9e3df 0%, var(--paper) 38%, #efe7d8 100%);
+    radial-gradient(circle at 12% 8%, var(--glow), transparent 42%),
+    linear-gradient(145deg, var(--wash-start) 0%, var(--paper) 38%, var(--wash-end) 100%);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -45,12 +78,13 @@ select {
 
 button {
   cursor: pointer;
+  color: inherit;
 }
 
 .app {
   height: 100%;
-  display: grid;
-  grid-template-rows: auto 1fr;
+  display: flex;
+  flex-direction: column;
   padding: 20px;
   gap: 16px;
 }
@@ -83,7 +117,93 @@ button {
   font-size: 0.92rem;
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-secondary[aria-expanded='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--field));
+}
+
+.settings.panel {
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 18px;
+  overflow: visible;
+}
+
+.settings-copy {
+  display: grid;
+  gap: 4px;
+}
+
+.settings-copy h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+
+.settings-copy p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.theme-choice {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+}
+
+.theme-choice legend {
+  padding: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.theme-options {
+  display: flex;
+  gap: 8px;
+}
+
+.theme-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: var(--field);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.theme-options label:has(input:checked) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--field));
+}
+
+.theme-options input {
+  accent-color: var(--accent);
+  margin: 0;
+}
+
 .workspace {
+  flex: 1;
   display: grid;
   grid-template-columns: minmax(280px, 360px) 1fr;
   gap: 16px;
@@ -91,8 +211,8 @@ button {
 }
 
 .panel {
-  background: color-mix(in srgb, var(--panel) 92%, white);
-  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  background: var(--panel);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   min-height: 0;
@@ -130,14 +250,14 @@ button {
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 10px 12px;
-  background: white;
+  background: var(--field);
   color: var(--ink);
   outline: none;
 }
 
 .search input:focus {
   border-color: var(--focus);
-  box-shadow: 0 0 0 3px rgba(31, 138, 133, 0.18);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .contact-list {
@@ -163,12 +283,12 @@ button {
 }
 
 .contact-item:hover {
-  background: color-mix(in srgb, var(--paper-deep) 70%, white);
+  background: color-mix(in srgb, var(--paper-deep) 70%, var(--panel));
 }
 
 .contact-item.active {
-  background: color-mix(in srgb, var(--accent) 12%, white);
-  border-color: color-mix(in srgb, var(--accent) 35%, white);
+  background: color-mix(in srgb, var(--accent) 18%, var(--panel));
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
 }
 
 .contact-item .name {
@@ -234,9 +354,15 @@ button {
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 10px 12px;
-  background: white;
+  background: var(--field);
   color: var(--ink);
   outline: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--ink-soft);
+  opacity: 0.8;
 }
 
 .field textarea {
@@ -248,7 +374,7 @@ button {
 .field input:focus,
 .field textarea:focus {
   border-color: var(--focus);
-  box-shadow: 0 0 0 3px rgba(31, 138, 133, 0.18);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .field.invalid input {
@@ -257,7 +383,7 @@ button {
 
 .field.invalid input:focus {
   border-color: var(--danger);
-  box-shadow: 0 0 0 3px rgba(163, 59, 45, 0.16);
+  box-shadow: 0 0 0 3px var(--danger-ring);
 }
 
 .field-error {
@@ -293,7 +419,7 @@ button {
 
 .btn-primary {
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -301,7 +427,7 @@ button {
 }
 
 .btn-secondary {
-  background: white;
+  background: var(--field);
   border-color: var(--line);
   color: var(--ink);
 }
@@ -317,7 +443,7 @@ button {
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: #efd2cb;
+  background: var(--danger-hover);
 }
 
 .status {
@@ -336,6 +462,15 @@ button {
 }
 
 @media (max-width: 920px) {
+  .settings.panel {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .theme-choice {
+    justify-items: start;
+  }
+
   .workspace {
     grid-template-columns: 1fr;
     grid-template-rows: minmax(220px, 40%) 1fr;

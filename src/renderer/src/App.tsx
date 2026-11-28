@@ -8,6 +8,7 @@ import {
   zipError
 } from '../../shared/format'
 import type { Contact, ContactInput } from '../../shared/types'
+import { applyTheme, readTheme, type Theme } from './theme'
 
 const emptyContact = (): ContactInput => ({
   firstName: '',
@@ -63,6 +64,13 @@ export default function App(): React.JSX.Element {
   const [loading, setLoading] = useState(true)
   const [touched, setTouched] = useState({ phone: false, zip: false, email: false })
   const [submitAttempted, setSubmitAttempted] = useState(false)
+  const [theme, setTheme] = useState<Theme>(readTheme)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+
+  function chooseTheme(next: Theme): void {
+    setTheme(next)
+    applyTheme(next)
+  }
 
   async function refresh(query = deferredSearch, preferId?: number | null): Promise<void> {
     setLoading(true)
@@ -212,10 +220,55 @@ export default function App(): React.JSX.Element {
           <h1>Contacts</h1>
           <p>Local address book stored in PostgreSQL</p>
         </div>
-        <button type="button" className="btn btn-primary" onClick={startNew}>
-          New contact
-        </button>
+        <div className="topbar-actions">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            aria-expanded={settingsOpen}
+            aria-controls="settings-panel"
+            onClick={() => setSettingsOpen((open) => !open)}
+          >
+            Settings
+          </button>
+          <button type="button" className="btn btn-primary" onClick={startNew}>
+            New contact
+          </button>
+        </div>
       </header>
+
+      {settingsOpen && (
+        <section className="settings panel" id="settings-panel" aria-label="Settings">
+          <div className="settings-copy">
+            <h2>Settings</h2>
+            <p>Choose how the address book looks. The choice stays after you quit.</p>
+          </div>
+          <fieldset className="theme-choice">
+            <legend>Theme</legend>
+            <div className="theme-options">
+              <label>
+                <input
+                  type="radio"
+                  name="theme"
+                  value="light"
+                  checked={theme === 'light'}
+                  onChange={() => chooseTheme('light')}
+                />
+                Light
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="theme"
+                  value="dark"
+                  checked={theme === 'dark'}
+                  onChange={() => chooseTheme('dark')}
+                />
+                Dark
+              </label>
+            </div>
+          </fieldset>
+        </section>
+      )}
 
       <div className="workspace">
         <section className="panel" aria-label="Browse contacts">
