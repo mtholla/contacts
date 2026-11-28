@@ -5,7 +5,7 @@ Desktop address book that stores contacts in a local PostgreSQL database.
 ## Features
 
 - Create, edit, and delete contacts
-- Fields: first name, last name, street address, city, state, zip, phone, email, comment
+- Fields: first name, last name, nickname, street address, city, state, zip, phone, email, comment
 - Browse the full list and select a contact to edit
 - Search across any field
 

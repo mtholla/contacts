@@ -12,6 +12,7 @@ import type { Contact, ContactInput } from '../../shared/types'
 const emptyContact = (): ContactInput => ({
   firstName: '',
   lastName: '',
+  nickname: '',
   streetAddress: '',
   city: '',
   state: '',
@@ -25,6 +26,7 @@ function toDraft(contact: Contact): ContactInput {
   return {
     firstName: contact.firstName,
     lastName: contact.lastName,
+    nickname: contact.nickname,
     streetAddress: contact.streetAddress,
     city: contact.city,
     state: contact.state,
@@ -246,6 +248,9 @@ export default function App(): React.JSX.Element {
                     onClick={() => selectContact(contact)}
                   >
                     <span className="name">{displayName(contact)}</span>
+                    {contact.nickname.trim() && (
+                      <span className="nickname">{contact.nickname}</span>
+                    )}
                     <span className="meta">{locationLine(contact)}</span>
                   </button>
                 </li>
@@ -260,23 +265,34 @@ export default function App(): React.JSX.Element {
           </div>
           <form className="form-wrap" onSubmit={onSubmit}>
             <div className="form-grid">
-              <div className="field">
-                <label htmlFor="firstName">First name</label>
-                <input
-                  id="firstName"
-                  value={draft.firstName}
-                  onChange={(event) => updateField('firstName', event.target.value)}
-                  autoComplete="given-name"
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="lastName">Last name</label>
-                <input
-                  id="lastName"
-                  value={draft.lastName}
-                  onChange={(event) => updateField('lastName', event.target.value)}
-                  autoComplete="family-name"
-                />
+              <div className="name-row">
+                <div className="field">
+                  <label htmlFor="firstName">First name</label>
+                  <input
+                    id="firstName"
+                    value={draft.firstName}
+                    onChange={(event) => updateField('firstName', event.target.value)}
+                    autoComplete="given-name"
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="lastName">Last name</label>
+                  <input
+                    id="lastName"
+                    value={draft.lastName}
+                    onChange={(event) => updateField('lastName', event.target.value)}
+                    autoComplete="family-name"
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="nickname">Nickname</label>
+                  <input
+                    id="nickname"
+                    value={draft.nickname}
+                    onChange={(event) => updateField('nickname', event.target.value)}
+                    autoComplete="nickname"
+                  />
+                </div>
               </div>
               <div className="field full">
                 <label htmlFor="streetAddress">Street address</label>
